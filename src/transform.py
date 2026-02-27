@@ -1,24 +1,26 @@
 import pandas as pd
 
 
+import pandas as pd
+import os
+
 def transform_data(df: pd.DataFrame):
     """
     Transform raw data into dimensions and fact table.
     """
-    # Guardar archivo limpio  en processed
-    import os
-    os.makedirs("data/processed", exist_ok=True)
-    df.to_csv("data/processed/clean_candidates.csv", index=False)
-
 
     # Convert application date
     df["Application Date"] = pd.to_datetime(df["Application Date"])
 
-    # Apply HIRED rule
+    # Apply HIRED business rule
     df["hired_flag"] = (
         (df["Code Challenge Score"] >= 7) &
         (df["Technical Interview Score"] >= 7)
     ).astype(int)
+
+    # Save clean file in processed
+    os.makedirs("data/processed", exist_ok=True)
+    df.to_csv("data/processed/clean_candidates.csv", index=False)
 
     # --------------------
     # DIM DATE
@@ -51,4 +53,4 @@ def transform_data(df: pd.DataFrame):
     dim_technology = dim_technology.rename(columns={"Technology": "technology_name"})
     dim_technology = dim_technology.reset_index(drop=True)
 
-    return dim_date, dim_country, dim_seniority, dim_technology, df 
+    return dim_date, dim_country, dim_seniority, dim_technology, df
